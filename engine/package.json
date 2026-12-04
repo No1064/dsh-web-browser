@@ -1,0 +1,15 @@
+{
+  "name": "@dsh/chrome-engine",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "CDP engine daemon that drives a real Chrome for the DSH browser panel.",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./engine": "./src/engine.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

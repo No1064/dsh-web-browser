@@ -1,0 +1,77 @@
+{
+  "name": "dsh-web-browser",
+  "version": "0.3.1",
+  "description": "在 DSH 左侧功能菜单新增「浏览器」整页面板：内置 Chromium 与系统 Chrome/Edge 双引擎，共用多标签、主页/常用网址/书签、浏览历史和下载管理。",
+  "icon": "./icon.svg",
+  "type": "module",
+  "license": "MIT",
+  "author": "No1064",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "browser",
+    "webview",
+    "tabs"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/No1064/dsh-web-browser.git"
+  },
+  "homepage": "https://github.com/No1064/dsh-web-browser#readme",
+  "bugs": {
+    "url": "https://github.com/No1064/dsh-web-browser/issues"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "src/browsers.js",
+    "engine",
+    "embed",
+    "cft-manifest.json",
+    "src/engine-host.js",
+    "screenshots",
+    "assets",
+    "CHANGELOG.md",
+    "src/open-external.js"
+  ],
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0",
+    "dsh": ">=0.2.2-rc.1 <0.3.0-0"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node test/browsers.mjs && node test/engine-browser-choice.mjs && node test/package-files.mjs && node test/feedback.mjs && node test/open-external.mjs && node test/host-browsers.mjs && node test/host-engine.mjs && node test/host-engine-title.mjs && node test/history-privacy.mjs && node --test engine/src/server.test.js"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    },
+    "compatibility": {
+      "dshReleases": {
+        "0.2.2-rc.1+": "compatible"
+      }
+    }
+  }
+}

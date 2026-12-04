@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chrome</title>
+    <link rel="stylesheet" href="/viewer.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <div class="nav">
+        <button type="button" data-action="back" title="后退" aria-label="后退">←</button>
+        <button type="button" data-action="forward" title="前进" aria-label="前进">→</button>
+        <button type="button" data-action="reload" title="刷新" aria-label="刷新">⟳</button>
+      </div>
+      <form id="address" class="address">
+        <input id="url" type="text" spellcheck="false" autocomplete="off" placeholder="输入网址或搜索" />
+        <button type="submit">前往</button>
+      </form>
+      <div class="actions">
+        <button type="button" data-action="new-tab" title="新标签页" aria-label="新标签页">＋</button>
+      </div>
+    </header>
+    <div id="tabs" class="tabs" role="tablist"></div>
+    <main id="stage" class="stage">
+      <canvas id="screen" tabindex="0" aria-label="网页内容"></canvas>
+      <div id="status" class="status">连接中…</div>
+      <textarea
+        id="ime"
+        aria-hidden="true"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+      ></textarea>
+    </main>
+    <script>
+      window.__DSH_TOKEN__ = '__TOKEN__'
+    </script>
+    <script type="module" src="/viewer.js"></script>
+  </body>
+</html>
