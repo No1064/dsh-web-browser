@@ -54,7 +54,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node test/browsers.mjs && node test/engine-browser-choice.mjs && node test/package-files.mjs && node test/feedback.mjs && node test/open-external.mjs && node test/host-browsers.mjs && node test/host-engine.mjs && node test/host-engine-title.mjs && node test/history-privacy.mjs && node --test engine/src/server.test.js"
+    "test": "node test/browsers.mjs && node test/chrome-args.mjs && node test/engine-browser-choice.mjs && node test/package-files.mjs && node test/feedback.mjs && node test/open-external.mjs && node test/host-browsers.mjs && node test/host-engine.mjs && node test/host-engine-title.mjs && node test/history-privacy.mjs && node --test engine/src/server.test.js"
   },
   "dsh": {
     "bundle": {

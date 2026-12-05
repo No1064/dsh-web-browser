@@ -2,6 +2,12 @@
 
 本文件记录用户可见的变化。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [未发布]
+
+### 修复
+
+- macOS 菜单栏多出的「搜索」放大镜：Chromium 157+ 默认开启 OmniboxEverywhere，每个浏览器进程（含 headless）都会往菜单栏加一个搜索入口；引擎现在以 `--disable-features=OmniboxEverywhere` 启动，不再产生这类图标。
+
 ## [0.3.1] - 2026-12-05
 
 文档整理版，无功能变更。

@@ -270,6 +270,7 @@ export function chromeArgs({
   extensionPaths = [],
   disableExtensionsExcept = false,
   extraArgs = [],
+  platformName = platform(),
 }) {
   // Headed smooth mode parks the window off-screen instead of minimising
   // (minimise stops Page.startScreencast frames). Headless ignores `offscreen`.
@@ -289,17 +290,27 @@ export function chromeArgs({
     `--window-size=${width},${height}`,
     `--window-position=${position}`,
   ]
+  if (platformName === 'darwin') {
+    // Chrome 157+ turns OmniboxEverywhere on, which adds a "search entry point"
+    // to the macOS menu bar (a magnifier whose menu offers "Open Search with
+    // Chromium" / "Customize Keyboard Shortcut" / "Settings…") for every browser
+    // process, headless ones included. A background engine would leave icons the
+    // user never asked for; the entry only feeds Chrome's own search UI, which
+    // this CDP engine never uses. Callers that pass their own --disable-features
+    // through extraArgs must include OmniboxEverywhere in that list.
+    args.push('--disable-features=OmniboxEverywhere')
+  }
   if (exceptPaths.length > 0) args.push(`--disable-extensions-except=${exceptPaths.join(',')}`)
   if (loadPaths.length > 0) args.push(`--load-extension=${loadPaths.join(',')}`)
   if (headless) {
     // Headless renders at 1x by default; force 2x so frames match a Retina panel.
-    args.push('--headless', '--force-device-scale-factor=2', ...headlessGpuArgs({ swiftshader }))
+    args.push('--headless', '--force-device-scale-factor=2', ...headlessGpuArgs({ platformName, swiftshader }))
     // No synthetic capture device: a machine without a microphone has no
     // microphone, and faking one only yields silent recordings that make sites
     // look like they deny permission. Real devices work in headless.
   }
   if (noSandbox) args.push('--no-sandbox')
-  if (platform() === 'linux') args.push('--disable-dev-shm-usage')
+  if (platformName === 'linux') args.push('--disable-dev-shm-usage')
   args.push(...extraArgs)
   return args
 }
