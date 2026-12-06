@@ -1,6 +1,6 @@
 {
   "name": "dsh-web-browser",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "在 DSH 左侧功能菜单新增「浏览器」整页面板：内置 Chromium 与系统 Chrome/Edge 双引擎，共用多标签、主页/常用网址/书签、浏览历史和下载管理。",
   "icon": "./icon.svg",
   "type": "module",
