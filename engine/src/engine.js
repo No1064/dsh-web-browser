@@ -35,6 +35,12 @@ import { clampViewport, clampZoom, Tab } from './tab.js'
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const EMPTY_FIND = Object.freeze({ query: '', matches: 0, activeMatch: 0 })
 
+/** Environment opt-in flags treat 0/false/no/off as "not set". */
+function envFlag(name) {
+  const value = process.env[name]
+  return Boolean(value) && !/^(0|false|no|off)$/i.test(value)
+}
+
 /** Engine package version reported by `info` (Chrome-like about page). */
 export const ENGINE_VERSION = (() => {
   try {
@@ -136,9 +142,11 @@ export class ChromeEngine extends EventEmitter {
       // instead of minimising; headless ignores `offscreen`.
       windowPosition: options.windowPosition,
       offscreen: Boolean(options.offscreen),
-      // Headless GPU: macOS defaults to ANGLE/Metal (fast screencast); this
-      // flag forces the previous SwiftShader software path (fallback).
-      swiftshader: Boolean(options.swiftshader || process.env.DSH_ENGINE_SWIFTSHADER),
+      // Headless GPU: macOS now defaults to SwiftShader because Metal's
+      // screenshot path stalls in headless Chrome on macOS 26/27 (see
+      // chrome.js headlessGpuArgs); DSH_ENGINE_METAL=1 opts back in.
+      swiftshader: Boolean(options.swiftshader || envFlag('DSH_ENGINE_SWIFTSHADER')),
+      metal: Boolean(options.metal || envFlag('DSH_ENGINE_METAL')),
       // 'chrome' = branded Chrome UA + client hints; an explicit UA string is
       // used verbatim; empty = keep the native HeadlessChrome UA.
       userAgent: typeof options.userAgent === 'string' ? options.userAgent : '',
@@ -701,6 +709,7 @@ export class ChromeEngine extends EventEmitter {
       windowPosition: this.options.windowPosition,
       offscreen: this.options.offscreen,
       swiftshader: this.options.swiftshader,
+      metal: this.options.metal,
       extensionPaths: this.extensions,
       disableExtensionsExcept: this.options.disableExtensionsExcept,
       onStderr: (line) => this.log('debug', line),
@@ -776,11 +785,6 @@ export class ChromeEngine extends EventEmitter {
     this.#stateSuppressed += 1
     try {
       const tabs = [initial]
-      if (session.tabs[0] !== 'about:blank') {
-        await initial.navigate(session.tabs[0]).catch((error) => {
-          this.log('warn', `restoring session tab 1 failed: ${String(error?.message || error)}`)
-        })
-      }
       for (let index = 1; index < session.tabs.length; index += 1) {
         const tab = await Tab.create(this, { url: 'about:blank' })
         this.tabs.set(tab.id, tab)
@@ -789,16 +793,26 @@ export class ChromeEngine extends EventEmitter {
         await tab
           .setViewport(this.desiredViewport)
           .catch((error) => this.log('warn', `restored tab ${index + 1} viewport failed: ${String(error?.message || error)}`))
-        if (session.tabs[index] !== 'about:blank') {
-          await tab.navigate(session.tabs[index]).catch((error) => {
-            this.log('warn', `restoring session tab ${index + 1} failed: ${String(error?.message || error)}`)
-          })
-        }
         tabs.push(tab)
       }
-      if (tabs.length > 1) {
-        const target = tabs[Math.min(session.activeIndex, tabs.length - 1)]
-        await this.activateTab(target.id)
+      // Activate the restored tab before navigating it. Only the active tab
+      // screencasts, so a page that paints before the screencast attaches has to
+      // be bridged by a captureScreenshot, which can take seconds (or time out)
+      // on some headless GPUs. Navigating after activation emits live frames and
+      // removes that fragile first-paint path from cold start.
+      const targetIndex = Math.min(Math.max(session.activeIndex, 0), tabs.length - 1)
+      const targetTab = tabs[targetIndex]
+      if (tabs.length > 1) await this.activateTab(targetTab.id)
+      if (session.tabs[targetIndex] !== 'about:blank') {
+        await targetTab.navigate(session.tabs[targetIndex]).catch((error) => {
+          this.log('warn', `restoring session tab ${targetIndex + 1} failed: ${String(error?.message || error)}`)
+        })
+      }
+      for (let index = 0; index < session.tabs.length; index += 1) {
+        if (index === targetIndex || session.tabs[index] === 'about:blank') continue
+        await tabs[index].navigate(session.tabs[index]).catch((error) => {
+          this.log('warn', `restoring session tab ${index + 1} failed: ${String(error?.message || error)}`)
+        })
       }
       this.log('info', `restored ${session.tabs.length} tab(s) from the session file (active ${session.activeIndex + 1})`)
       this.#scheduleState()

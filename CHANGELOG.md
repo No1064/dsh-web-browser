@@ -7,6 +7,8 @@
 ### 修复
 
 - macOS 菜单栏多出的「搜索」放大镜：Chromium 157+ 默认开启 OmniboxEverywhere，每个浏览器进程（含 headless）都会往菜单栏加一个搜索入口；引擎现在以 `--disable-features=OmniboxEverywhere` 启动，不再产生这类图标。
+- **系统浏览器冷启动一直停在「正在连接网页画面…」**：macOS 无头模式默认走 ANGLE/Metal，在 macOS 26/27 + Chrome 158/159 上无法创建 CVDisplayLink，首帧截图要 1.3–2 秒或直接超时；恢复多个标签时首帧只能靠截图，于是要等 3–7 秒，最坏一直等不到。macOS 无头模式改用 SwiftShader（首帧不到 0.5 秒，实测 60fps），需要 Metal 时可设 `DSH_ENGINE_METAL=1` 恢复。
+- **恢复会话时首帧更稳**：冷启动先激活恢复的标签再导航，页面一出现就走实时帧，不再依赖可能超时的首帧截图（即使保留 Metal 也不至于卡住）。
 
 ## [0.3.1] - 2026-12-05
 

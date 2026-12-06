@@ -223,13 +223,18 @@ export function normalizeExtensionPaths(paths = []) {
 /**
  * GPU flags for headless mode.
  *
- * macOS headless: ANGLE/Metal is ~2x faster than SwiftShader for screencast
- * (verifier: raf ~61.7 / screencast ~58.7 fps vs ~29.7 / ~28.8). Other
- * platforms conservatively keep the previous software path until verified.
- * `swiftshader` forces the old software path everywhere (fallback).
+ * macOS headless used ANGLE/Metal because an earlier benchmark showed ~2x the
+ * screencast frame rate. On macOS 26/27 with Chrome 158/159 that path cannot
+ * create a CVDisplayLink in headless mode (`CVDisplayLinkCreateWithCGDisplay
+ * failed`), so Page.captureScreenshot takes 1.3-2s or times out. The panel then
+ * waits 3-7s on "connecting", and a restored tab whose page already painted
+ * before the screencast attached can miss its first frame entirely. SwiftShader
+ * produces the first frame in under 0.5s here and still reaches 60fps for panel
+ * content, so it is the default on macOS; set DSH_ENGINE_METAL=1 to opt back in
+ * on machines where Metal screenshots are known to work.
  */
-export function headlessGpuArgs({ platformName = platform(), swiftshader = false } = {}) {
-  if (!swiftshader && platformName === 'darwin') return ['--use-angle=metal']
+export function headlessGpuArgs({ platformName = platform(), swiftshader = false, metal = false } = {}) {
+  if (!swiftshader && metal && platformName === 'darwin') return ['--use-angle=metal']
   return ['--disable-gpu', '--use-angle=swiftshader', '--disable-gpu-sandbox']
 }
 
@@ -267,6 +272,7 @@ export function chromeArgs({
   windowPosition,
   offscreen = false,
   swiftshader = false,
+  metal = false,
   extensionPaths = [],
   disableExtensionsExcept = false,
   extraArgs = [],
@@ -304,7 +310,7 @@ export function chromeArgs({
   if (loadPaths.length > 0) args.push(`--load-extension=${loadPaths.join(',')}`)
   if (headless) {
     // Headless renders at 1x by default; force 2x so frames match a Retina panel.
-    args.push('--headless', '--force-device-scale-factor=2', ...headlessGpuArgs({ platformName, swiftshader }))
+    args.push('--headless', '--force-device-scale-factor=2', ...headlessGpuArgs({ platformName, swiftshader, metal }))
     // No synthetic capture device: a machine without a microphone has no
     // microphone, and faking one only yields silent recordings that make sites
     // look like they deny permission. Real devices work in headless.
@@ -332,6 +338,7 @@ export function launchChrome(options) {
     windowPosition,
     offscreen = false,
     swiftshader = false,
+    metal = false,
     extensionPaths = [],
     disableExtensionsExcept = false,
     extraArgs = [],
@@ -348,6 +355,7 @@ export function launchChrome(options) {
     windowPosition,
     offscreen,
     swiftshader,
+    metal,
     extensionPaths,
     disableExtensionsExcept,
     extraArgs,
