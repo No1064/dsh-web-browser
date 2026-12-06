@@ -28,7 +28,7 @@ const page = createServer((_request, response) => {
 })
 await new Promise((resolve) => page.listen(0, '127.0.0.1', resolve))
 
-const child = spawn(process.execPath, [enginePath, '--profile', join(work, 'profile'), '--port', '0'], {
+const child = spawn(process.execPath, [enginePath, '--profile', join(work, 'profile'), '--port', '0', '--headless', '--no-sandbox', '--chrome-binary', cft], {
   stdio: ['ignore', 'pipe', 'ignore'],
   env: { ...process.env, DSH_TEST_CHROME: process.env.DSH_TEST_CHROME || '' },
 })
