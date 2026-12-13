@@ -112,11 +112,11 @@ Restart DSH after installing to load the plugin.
 
 | Item | Requirement |
 | --- | --- |
-| DSH Desktop | `>=0.2.2-rc.1 <0.3.0` (verified on 0.2.2-rc.5) |
+| DSH Desktop | `>=0.2.2-rc.1 <0.4.0` (verified on 0.2.2-rc.5 and 0.3.0-rc.1) |
 | Node.js | `^22.19.0` or `>=24.0.0` (ships with DSH; no separate install) |
 | System engine | A locally installed Chrome / Edge / Chromium; the default engine is the plugin's own Chrome for Testing, so none is required |
 
-The authoritative range is `engines.dsh` plus `dsh.compatibility.dshReleases` in `package.json`. DSH releases before 0.3.0 are neither tested nor supported.
+The authoritative range is `engines.dsh` plus `dsh.compatibility.dshReleases` in `package.json`. DSH releases before 0.2.2-rc.1 are neither tested nor supported; 0.3.x is verified on 0.3.0-rc.1 for the Host API and panel loading.
 
 ## Known limitations
 

@@ -2,6 +2,13 @@
 
 本文件记录用户可见的变化。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [0.3.3] - 2026-12-13
+
+### 兼容性
+
+- **支持 DSH 0.3.x**：`engines.dsh` 扩到 `>=0.2.2-rc.1 <0.4.0-0`，`dsh.compatibility.dshReleases` 增加 `0.3.0-rc.1+`。DSH 0.3.0-rc.1 起，安装与 profile 启动会按 `engines.dsh` 拒绝不匹配的组合包；旧范围 `<0.3.0-0` 会让本插件在 0.3.x 上被判为不兼容而无法安装。
+- 在 DSH 0.3.0-rc.1（Node 24.24.0）上实测：Host 端 `connection.fetch` 路由（`/browsers`、`/health`、`/events`、`/command`、`/open-external`、`/viewer`）正常返回；侧边栏「浏览器」入口与整页面板正常加载，Web 端 iframe 兼容模式可正常导航。0.2.x 行为未变。
+
 ## [0.3.2] - 2026-12-06
 
 ### 修复

@@ -112,11 +112,11 @@ dsh plugin --profile desktop add github:No1064/dsh-web-browser
 
 | 项目 | 要求 |
 | --- | --- |
-| DSH Desktop | `>=0.2.2-rc.1 <0.3.0`（实测验证 0.2.2-rc.5） |
+| DSH Desktop | `>=0.2.2-rc.1 <0.4.0`（实测验证 0.2.2-rc.5、0.3.0-rc.1） |
 | Node.js | `^22.19.0` 或 `>=24.0.0`（随 DSH 内置运行时，无需单独安装） |
 | 系统引擎 | 本机已安装的 Chrome / Edge / Chromium；默认引擎为插件自带的 Chrome for Testing，无需预装 |
 
-兼容范围以 `package.json` 中的 `engines.dsh` 与 `dsh.compatibility.dshReleases` 为准。0.3.0 之前的 DSH 版本未做适配与验证。
+兼容范围以 `package.json` 中的 `engines.dsh` 与 `dsh.compatibility.dshReleases` 为准。低于 0.2.2-rc.1 的 DSH 版本未做适配与验证；0.3.x 已在 0.3.0-rc.1 上验证主机端接口与面板加载。
 
 ## 已知限制
 

@@ -19,8 +19,8 @@ window.__ModuleLoader__.load({
     const ENGINE_KEY = 'dsh-web-browser:engine:v1'
     const MAX_LIVE_GUESTS = 4
     // Injected by scripts/build.mjs (package.json version + build timestamp).
-    const PLUGIN_VERSION = '0.3.1'
-    const PLUGIN_UPDATED_AT = '2026-12-04T16:54:58.853Z'
+    const PLUGIN_VERSION = '0.3.3'
+    const PLUGIN_UPDATED_AT = '2026-12-13T08:51:13.597Z'
     const SITE_PERMISSIONS = [
       { name: 'geolocation', label: '定位', en: 'Location' },
       { name: 'notifications', label: '通知', en: 'Notifications' },
