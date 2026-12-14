@@ -135,6 +135,16 @@ node --check client.js     # 语法校验
 
 改动写在 `src/` 下；以软链方式本地安装时，重新构建后需重启 DSH 生效（宿主在启动时缓存客户端包，仅刷新页面不足够）。`src/FEATURES.md` 说明 feature 文件的契约与可用扩展点。
 
+### 发布
+
+版本号写在 `package.json`。改版本、同步 `CHANGELOG.md`、提交推送后打 tag，GitHub Actions 通过 npm Trusted Publishing（OIDC）发布，仓库与 CI 都不保存 npm 令牌：
+
+```bash
+git tag v0.3.3 && git push origin v0.3.3
+```
+
+`.github/workflows/publish.yml` 先校验 tag 与 `package.json` 版本一致，再执行 `npm publish --provenance --access public`。npm 包设置需绑定 Trusted Publisher：用户 `No1064`、仓库 `dsh-web-browser`、workflow `publish.yml`，并勾选允许直接 `npm publish`。
+
 ## 目录结构
 
 ```
@@ -158,7 +168,8 @@ dsh-web-browser/
 │     ├─ 30-context-menu.js      # 右键菜单
 │     ├─ 50-home-bookmarks.js    # 起始页 / 快捷方式 / 书签
 │     └─ 70-history.js           # 浏览历史
-└─ scripts/build.mjs             # 构建脚本
+├─ scripts/build.mjs             # 构建脚本
+└─ .github/workflows/publish.yml  # Trusted Publishing 发布
 ```
 
 ## 许可

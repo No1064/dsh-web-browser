@@ -135,6 +135,16 @@ node --check client.js     # syntax check
 
 Changes are made under `src/`. When installed locally through a symlink, rebuild and then restart DSH - the host caches the client bundle at startup, so reloading the page is not enough. `src/FEATURES.md` documents the feature contract and the available extension points.
 
+### Release
+
+The version lives in `package.json`. Bump it, update `CHANGELOG.md`, commit and push, then push a tag; GitHub Actions publishes through npm Trusted Publishing (OIDC), so neither the repository nor CI stores an npm token:
+
+```bash
+git tag v0.3.3 && git push origin v0.3.3
+```
+
+`.github/workflows/publish.yml` first checks that the tag matches `package.json`, then runs `npm publish --provenance --access public`. The npm package needs a Trusted Publisher: user `No1064`, repository `dsh-web-browser`, workflow `publish.yml`, with direct `npm publish` allowed.
+
 ## Repository layout
 
 ```
@@ -158,7 +168,8 @@ dsh-web-browser/
 │     ├─ 30-context-menu.js      # context menu
 │     ├─ 50-home-bookmarks.js    # start page / shortcuts / bookmarks
 │     └─ 70-history.js           # browsing history
-└─ scripts/build.mjs             # build script
+├─ scripts/build.mjs             # build script
+└─ .github/workflows/publish.yml  # Trusted Publishing release
 ```
 
 ## License
